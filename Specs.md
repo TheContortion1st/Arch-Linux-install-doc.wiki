@@ -23,6 +23,6 @@ It's relevant to say that the Samsung NVMe SSD supports OPAL2 for SED.
 
 It's small, light and robust, everything I need and was about 500 bucks. 
 
-No special drivers for Arch Linux were needed for anything but a bit of configuration was necessary.
+No special drivers for Arch Linux were needed but a bit of configuration was necessary.
 
  
