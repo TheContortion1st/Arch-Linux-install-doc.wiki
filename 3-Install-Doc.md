@@ -1,7 +1,11 @@
-# Disk-Preparation
+# Install-doc
+
+Enough from the clown, let's start doing. 
+
+## Disk-Preparation
 
 First of all we wipe the disk to erase all traces of any past data. 
-There are a fair amount of ways and tools to do so, so I won't describe them here. 
+There are a fair amount of ways and tools to do so, so I won't describe them here in detail. 
 
 Lenovo has a tool within the security section of its UEFI to securely wipe the disk. 
 More ways are described in the [Arch Wiki](https://wiki.archlinux.org/index.php/Dm-crypt/Drive_preparation). 
@@ -13,25 +17,34 @@ Yeah sure, this documentation includes secure boot for linux and it is possible 
 ## Create the Arch-ISO install media
 
 I prefer a USB-Key. If you come from Windows use [rufus](https://rufus.ie/) to copy the [Arch ISO](https://www.archlinux.org/download/) to your USB-Key, otherwise simply use dd. 
+The Arch Wiki has a great how-to create your own [USB flash installation media](https://wiki.archlinux.org/index.php/USB_flash_installation_media). 
 
-##boot into live environment
-## first commands to help us work in the live environment
+## Boot into live environment
+
+After creating the stick, boot from it. This requires to turn off secure boot for most modern Laptops that have had Windows installed (which is the case for probably all Windows preinstalled machines). 
+
+### Change keyboard layout and connect to internet
 loadkeys de-latin1      # german keyboard layout ( "y" = "z" and "-" = "ß")
-wifi-menu               # dialog for connecting to nearby wlan if no ethernet cable is around
+wifi-menu               # dialog for connecting to nearby wifi if ethernet is not an option
 
-## create partitions and create filesystems:
-fdisk /dev/nvme0n1      # commands within fdisk are found with 'm', it's quite intuitive, but if this is already too much or too c
-onfusing, consider using Ubuntu or Debian ;)
-                        # I quote the shortcuts, but you should really consider to understand, what you're doing here, this is the
- base of the overall installation.
-##      create new gpt-partitiontable for UEFI-boot ('g')
-##      1st partition=EFI 550MiB ('n' > 'Enter' > 'Enter' > +550M > 'Enter' > 't' > '1')
-##      2nd partition=cryptswap Linux filesystem type (RAM+2GB) for encrypted swap ('n' > 'Enter' > 'Enter' > '+16G' > 'Enter') NO
-TE: +16G = (16GiB - 2GiB (for integrated Graphics on Lenovo ThinkPad E495)) + 2 GiB
-##      3rd partition=cryptroot (root+home+snapshots) Linux filesystem type rest of space available ('n' > 'Enter' > 'Enter' > 'En
-ter' > 'Enter')
-##      'p' to show the changes to the disk
-##      if you feel comfortable with your job you can type 'w' to write the changes to the disk 
+### Create partitions and filesystems
+
+First of all, 99% of my doc comes from the Arch Wiki directly, thanks to it and especially the part [Encrypting an entire system](https://wiki.archlinux.org/index.php/Dm-crypt/Encrypting_an_entire_system#Btrfs_subvolumes_with_swap).
+
+So let's start with creating the partitions.
+I use fdisk to comfortably create my three needed partitions: efi, data and swap.
+Since I have a nvme-ssd installed, the commands follow my own system specs.
+
+`fdisk /dev/nvme0n1`      # commands within fdisk are found with `m`, it's quite intuitive
+
+**create new gpt-partitiontable for UEFI-boot (`g`)**
+* 1st partition = EFI System, 550MiB (`n` > 'Enter' > 'Enter' > `+550M` > 'Enter' > `t` > `1`)
+* 2nd partition = Linux filesystem, (Size of RAM + 2GB) for encrypted swap (`n` > 'Enter' > 'Enter' > `+16G` > 'Enter' > `t` > `19`) 
+**NOTE: `+16G` = (16GiB - 2GiB (for integrated Graphics on Lenovo ThinkPad E495)) + 2 GiB**
+* 3rd partition = Linux filesystem, rest of space available (`n` > 'Enter' > 'Enter' > 'Enter' > 'Enter')
+`p` to show the changes to the disk
+
+If you feel comfortable with your job you can type `w` to write the changes to the disk 
 
 ## Create Filesystems to our new fresh partitions
 mkfs.fat -F32 -n EFI /dev/nvme0n1p1 (/dev/sda1 on non-nvme) # EFI system partition, must not be encrypted!
