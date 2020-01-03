@@ -29,7 +29,7 @@ wifi-menu               # dialog for connecting to nearby wifi if ethernet is no
 
 ### Create partitions and filesystems
 
-First of all, 99% of my doc comes from the Arch Wiki directly, thanks to it and especially the part [Encrypting an entire system](https://wiki.archlinux.org/index.php/Dm-crypt/Encrypting_an_entire_system#Btrfs_subvolumes_with_swap).
+First of all, 99% of my doc comes from the [Arch Wiki](https://wiki.archlinux.org/) directly, thanks to it and especially the part [Encrypting an entire system](https://wiki.archlinux.org/index.php/Dm-crypt/Encrypting_an_entire_system#Btrfs_subvolumes_with_swap).
 
 So let's start with creating the partitions.
 I use fdisk to comfortably create my three needed partitions: efi, data and swap.
@@ -37,17 +37,21 @@ Since I have a nvme-ssd installed, the commands follow my own system specs.
 
 `fdisk /dev/nvme0n1`      # commands within fdisk are found with `m`, it's quite intuitive
 
-**create new gpt-partitiontable for UEFI-boot (`g`)**
+* create new gpt-partitiontable for UEFI-boot (`g`)
 * 1st partition = EFI System, 550MiB (`n` > 'Enter' > 'Enter' > `+550M` > 'Enter' > `t` > `1`)
 * 2nd partition = Linux filesystem, (Size of RAM + 2GB) for encrypted swap (`n` > 'Enter' > 'Enter' > `+16G` > 'Enter' > `t` > `19`)
 
-**(NOTE:** `+16G` = (16GiB - 2GiB (for integrated Graphics on Lenovo ThinkPad E495)) + 2 GiB**)**
+**(NOTE:** `+16G` = (16GiB - 2GiB (for integrated Graphics on Lenovo ThinkPad E495)) + 2 GiB **)**
 * 3rd partition = Linux filesystem, rest of space available (`n` > 'Enter' > 'Enter' > 'Enter' > 'Enter')
 `p` to show the changes to the disk
 
-If you feel comfortable with your job you can type `w` to write the changes to the disk 
+If you feel comfortable with your job you can type `w` to write the changes to the disk.
+**(NOTE: This will delete the old partition table and partitions, any old data is most likely lost.)** 
 
 ## Create Filesystems to our new fresh partitions
+
+EFI has to be FAT32 and for our data-partition I use btrfs.
+
 mkfs.fat -F32 -n EFI /dev/nvme0n1p1 (/dev/sda1 on non-nvme) # EFI system partition, must not be encrypted!
 mkfs.btrfs -l btrfs_main /dev/nvme0n1p3 (/dev/sda3 on non-nvme) # encrypted Btrfs-partition homing root, home and .snapshots
 
