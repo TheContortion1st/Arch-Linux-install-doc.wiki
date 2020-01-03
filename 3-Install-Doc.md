@@ -39,8 +39,9 @@ Since I have a nvme-ssd installed, the commands follow my own system specs.
 
 **create new gpt-partitiontable for UEFI-boot (`g`)**
 * 1st partition = EFI System, 550MiB (`n` > 'Enter' > 'Enter' > `+550M` > 'Enter' > `t` > `1`)
-* 2nd partition = Linux filesystem, (Size of RAM + 2GB) for encrypted swap (`n` > 'Enter' > 'Enter' > `+16G` > 'Enter' > `t` > `19`) 
-**NOTE: `+16G` = (16GiB - 2GiB (for integrated Graphics on Lenovo ThinkPad E495)) + 2 GiB**
+* 2nd partition = Linux filesystem, (Size of RAM + 2GB) for encrypted swap (`n` > 'Enter' > 'Enter' > `+16G` > 'Enter' > `t` > `19`)
+
+**(NOTE:** `+16G` = (16GiB - 2GiB (for integrated Graphics on Lenovo ThinkPad E495)) + 2 GiB**)**
 * 3rd partition = Linux filesystem, rest of space available (`n` > 'Enter' > 'Enter' > 'Enter' > 'Enter')
 `p` to show the changes to the disk
 
