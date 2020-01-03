@@ -15,6 +15,6 @@
 
 * Configuring Secure Boot
 
-* installing KDE Plasma, sddm, i3-gaps, picom, rofi, py3status
+* Installing KDE Plasma, sddm, i3-gaps, picom, rofi, py3status
 
 
