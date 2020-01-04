@@ -167,11 +167,14 @@ Edit the default kernel command:
 
 `GRUB_CMDLINE_LINUX_DEFAULT="cryptdevice=UUID=cc363e8e-ef59-4033-bdf6-b7efc6319bdb:cryptroot cryptkey=/dev/disk/by-uuid/C4F0-A67A:vfat:/crypto_keyfile root=/dev/mapper/cryptroot amd_iommu=pt irvs_ioapic[32]=00:14.0 acpi_backlight=vendor"`
 
-**Note:** The `cryptdevice=UUID=` is the UUID of /dev/nvme0n1p3, **not** of `/dev/mapper/cryptroot`. You find it out with `blkid`. There you also find the UUID for the USB-key referred at the `cryptkey=` kernel option. Since you have more than one USB-slot and probably also more than one USB-device I advice to address it by it's UUID. 
+**Note:** *The `cryptdevice=UUID=` is the UUID of /dev/nvme0n1p3, **not** of `/dev/mapper/cryptroot`. You find it out with `blkid`. There you also find the UUID for the USB-key referred at the `cryptkey=` kernel option. Since you have more than one USB-slot and probably also more than one USB-device I advice to address it by it's UUID. Also consult the [Arch Wiki](https://wiki.archlinux.org/index.php/Dm-crypt/Encrypting_an_entire_system#Encrypted_boot_partition_(GRUB))* 
 
-## install GRUB
-grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=arch_grub --recheck --debug
-        # control for errors, this is one crucial step
+### Install the GRUB-EFI-application to `/dev/nvme0np1`, the EFI-system-partition (ESP)
+
+`grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=arch_grub --recheck --debug`
+
+*See the [Arch Wiki](https://wiki.archlinux.org/index.php/GRUB#UEFI_systems) for help.
+**Correct any errors, as this is essential for a working system!**
 
 ## genreate the grub-menu-entries
 grub-mkconfig -o /boot/grub/grub.cfg
