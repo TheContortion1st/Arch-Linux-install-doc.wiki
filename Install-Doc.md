@@ -126,9 +126,9 @@ We need to modify the config file that configures the initramfs image-creation l
 
 *Instead of `vim` you can use whatever editor you like of course.* 
 
-We need to add the `encrypt` hook. The hooks need to be loaded in correct order to work, so the line 
+We need to add the `encrypt` hook. The hooks need to be loaded in correct order to work, so the line looks like this: 
 
-examples will follow
+`HOOKS=(base udev autodetect keyboard keymap modconf block encrypt filesystems fsck)`
 
 ## format USB-Stick for cryptkey
 fdisk /dev/sdb
