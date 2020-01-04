@@ -130,25 +130,44 @@ We need to add the `encrypt` hook. The hooks need to be loaded in correct order 
 
 `HOOKS=(base udev autodetect keyboard keymap modconf block encrypt filesystems fsck)`
 
-## format USB-Stick for cryptkey
-fdisk /dev/sdb
-        # format as fat32 (you will need "dosfstools")
-## create Filesystem 
-mkfs.fat -F32 -n CRYPTUSB /dev/sdb1
-## create mount-point and mount
-mkdir /mnt/CRYPTUSB
-mount /dev/sdb1 /mnt/CRYPTUSB
+*Also see the whole [mkinitcpio.conf](https://github.com/TheContortion1st/Arch-Linux-install-doc/blob/master/files/mkinitcpio.conf)*
 
-## create key for nvme0n1p3 and write it onto the stick
-dd bs=512 count=4 if=/dev/random of=/mnt/CRYPTUSB/crypto_keyfile iflag=fullblock
-## permit the readability only to root
-chmod 600 /mnt/CRYPTUSB/crypto_keyfile
-## add the Keyfile to the LUKS-Keys for nvme0n1p3
-cryptsetup luksAddKey /dev/nvme0n1p3 /mnt/CRYPTUSB/crypto_keyfile
+### Setup USB-key for decrypting the data-partition
 
-## modify GRUB to handle encrypted devices and unlock the cryptroot with given Keyfile
-vim /etc/default/grub
-        # example will follow
+*In this setup our `/boot` resides on an encrypted data-partition. So at startup you have to enter your password for the efi-bootloader to access grub (there is no way around this, except having `/boot` unencrypted anywhere else, on a seperate partition or usb-key for example). Then at the initramfs-loading stage the system has to mount the encrypted partition again wherefore you need to enter the password again... or in GRUB you refer to a keyfile instead of a password.*
+
+*This spares you entering your password at boot twice.*
+
+I did this from within the [arch-chroot](https://wiki.archlinux.org/index.php/Chroot), therefore I installed the `dosfstools`. Since they are part of the archiso install media you can create the USB key directly there. 
+
+`fdisk /dev/sdb`
+`mkfs.fat -F32 -n CRYPTUSB /dev/sdb1`
+#### Create mount-point for the key and mount it
+`mkdir /mnt/CRYPTUSB`
+`mount /dev/sdb1 /mnt/CRYPTUSB`
+
+#### Create the keyfile for nvme0n1p3 and write it onto the stick
+`dd bs=512 count=4 if=/dev/random of=/mnt/CRYPTUSB/crypto_keyfile iflag=fullblock`
+
+*Refer to the [Arch Wiki](https://wiki.archlinux.org/index.php/Dm-crypt/Device_encryption#Keyfiles) again.* 
+
+##### Permit the readability only to root
+`chmod 600 /mnt/CRYPTUSB/crypto_keyfile`
+#### Add the keyfile to a LUKS-keyslot
+
+`cryptsetup luksAddKey /dev/nvme0n1p3 /mnt/CRYPTUSB/crypto_keyfile`
+
+### Modify GRUB to handle encrypted devices and unlock the cryptroot with the given keyfile
+
+`vim /etc/default/grub`
+
+*If there is no such file you first have to install the grub-package.*
+
+Edit the default kernel command:
+
+`GRUB_CMDLINE_LINUX_DEFAULT="cryptdevice=UUID=cc363e8e-ef59-4033-bdf6-b7efc6319bdb:cryptroot cryptkey=/dev/disk/by-uuid/C4F0-A67A:vfat:/crypto_keyfile root=/dev/mapper/cryptroot amd_iommu=pt irvs_ioapic[32]=00:14.0 acpi_backlight=vendor"`
+
+**Note:** The `cryptdevice=UUID=` is the UUID of /dev/nvme0n1p3, **not** of `/dev/mapper/cryptroot`. You find it out with `blkid`. There you also find the UUID for the USB-key referred at the `cryptkey=` kernel option. Since you have more than one USB-slot and probably also more than one USB-device I advice to address it by it's UUID. 
 
 ## install GRUB
 grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=arch_grub --recheck --debug
