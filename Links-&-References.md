@@ -15,6 +15,7 @@ https://wiki.archlinux.org/index.php/Kernel_parameters
 https://wiki.archlinux.org/index.php/Ryzen
 https://wiki.archlinux.org/index.php/General_recommendations
 https://www.reddit.com/r/sysadmin/comments/8stm0j/setting_up_secureboot_and_tpm_to_automatically/
+
 https://wiki.archlinux.org/index.php/I3
 https://wiki.archlinux.org/index.php/Xorg
 https://wiki.archlinux.org/index.php/Display_manager
