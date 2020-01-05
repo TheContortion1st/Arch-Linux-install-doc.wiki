@@ -8,7 +8,7 @@
   * [Create partitions and filesystems](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#create-partitions-and-filesystems)
   * [Format partitions](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#format-partitions)
   * [Encrypt data partition](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#encrypt-data-partition)
-  * [Create subvolumes within device-mapper](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#create-subvolumes-within-device-mapper]
+  * [Create subvolumes within device-mapper](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#create-subvolumes-within-device-mapper)
     * [Open encrpyted container and name it](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#open-encrpyted-container-and-name-it)
     * [Create subvolumes](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#create-subvolumes)
     * [Create mount-points and mount subvolumes](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#create-mount-points-and-mount-subvolumes)
