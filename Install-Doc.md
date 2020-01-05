@@ -165,6 +165,12 @@ I did this from within the [arch-chroot](https://wiki.archlinux.org/index.php/Ch
 
 `cryptsetup luksAddKey /dev/nvme0n1p3 /mnt/CRYPTUSB/crypto_keyfile`
 
+Within the mkinitcpio.conf you have to add teh `vfat` module to load for accessing the usb-key at initramfs:
+
+`MODULES=(amdgpu vfat)`
+
+*The amdgpu module is for the integrated ryzen graphics card.*
+ 
 ***
 
 ### Modify GRUB for encryption and to unlock cryptroot with keyfile
