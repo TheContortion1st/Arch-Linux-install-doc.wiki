@@ -199,7 +199,7 @@ If not done yet, create a root password with the command `passwd`.
 
 *Encrypting the swap needs a few more steps.*
 
-##### Hibernation or not
+### Hibernation or not?
 
 If swap is about to be encrypted, it has to be recreated with random data every time on boot anew, to assure no data can be read from it. 
 
