@@ -14,12 +14,12 @@ More ways are described in the [Arch Wiki](https://wiki.archlinux.org/index.php/
 
 Yeah sure, this documentation includes secure boot for linux and it is possible to keep secure boot enabled and sign the Archiso bootloader first, but it is way easier to simply disable secure boot for now, so do it. Later on I show how to sign your final bootloaders for secure boot. 
 
-## Create the Arch-ISO install media
+## Create Arch-ISO install media
 
 I prefer a USB-Key. If you come from Windows use [rufus](https://rufus.ie/) to copy the [Arch ISO](https://www.archlinux.org/download/) to your USB-Key, otherwise simply use dd. 
 The Arch Wiki has a great how-to create your own [USB flash installation media](https://wiki.archlinux.org/index.php/USB_flash_installation_media). 
 
-## Boot into live environment
+## Boot live environment
 
 After creating the stick, boot from it. This requires to turn off secure boot for most modern Laptops that have had Windows installed (which is the case for probably all Windows preinstalled machines). 
 
@@ -29,11 +29,11 @@ After creating the stick, boot from it. This requires to turn off secure boot fo
 
 `loadkeys de-latin1` 
 
-*german keyboard layout ( "y" = "z" and "-" = "ß")*
+*Sets german keyboard layout ( "y" = "z" and "-" = "ß")*
 
 `wifi-menu`
 
-*dialog for connecting to nearby wifi if ethernet is not an option*
+*A dialog for connecting to nearby wifi if ethernet is not an option*
 
 ### Create partitions and filesystems
 
@@ -59,19 +59,19 @@ Since I have a nvme-ssd installed, the commands follow my own system specs.
 If you feel comfortable with your job you can type `w` to write the changes to the disk.
 **(NOTE: This will delete the old partition table and partitions, any old data is most likely lost.)** 
 
-### Format the partitions with the desired filesystems
+### Format partitions
 
 *EFI has to be FAT32 and for our data-partition we use btrfs.*
 
 `mkfs.vfat -F32 -n EFI /dev/nvme0n1p1`             
 
-*(`/dev/sda1` on non-nvme) You can also use `mkfs.fat`, `mkfs.vfat` is in fact a symlink to `mkfs.fat`. The `-F32` makes it FAT32 to support bigger filesystems and is needed for 512MiB+ up to 2GiB filesystems. The `-n` labels the partition as 'EFI' and is optional. The EFI system partition must not be encrypted! To learn more about FAT go [here](https://unix.stackexchange.com/questions/263606/why-the-v-in-mkfs-vfat) for a shortversion and [here](https://wiki.archlinux.org/index.php/FAT) for the FAT Wiki from the Arch Wiki.*
+*(**`/dev/sda1`** on non-nvme) You can also use `mkfs.fat`, `mkfs.vfat` is in fact a symlink to `mkfs.fat`. The `-F32` makes it FAT32 to support bigger filesystems and is needed for 512MiB+ up to 2GiB filesystems. The `-n` labels the partition as 'EFI' and is optional. The EFI system partition must not be encrypted! To learn more about FAT go [here](https://unix.stackexchange.com/questions/263606/why-the-v-in-mkfs-vfat) for a shortversion and [here](https://wiki.archlinux.org/index.php/FAT) for the FAT Wiki from the Arch Wiki.*
 
 `mkfs.btrfs -l btrfs_main /dev/nvme0n1p3`          
 
-*(`/dev/sda3` on non-nvme) The `-l` labels the filesystem as "btrfs_main". It is optional. This is the encrypted btrfs-partition homing root, home and .snapshots*
+*(**`/dev/sda3`** on non-nvme) The `-l` labels the filesystem as "btrfs_main". It is optional. This is the encrypted btrfs-partition homing root, home and .snapshots*
 
-### Encrypt the data partition
+### Encrypt data partition
 
 **NOTE:** GRUB2 only supports LUKS1 encryption of `/boot` as of Dec 2019! The default type for cryptsetup, using cryptsetup without the `type`-option is already luks2. To see the progress on GRUB2 supporting LUKS2 go [here](https://lists.gnu.org/archive/html/grub-devel/2019-11/msg00000.html).
  
@@ -80,16 +80,18 @@ If you feel comfortable with your job you can type `w` to write the changes to t
 *Any option but `--type luks1` is optional, since they are the defaults. See the [Arch Wiki](https://wiki.archlinux.org/index.php/Dm-crypt/Device_encryption#Encryption_options_for_LUKS_mode) for the options and defaults. You will be prompted twice for a password.*
                                                     
 
-### Create subvolumes within the device-mapper
+### Create subvolumes within device-mapper
 
-#### Open the encrpyted container and give it a name
+#### Open encrpyted container and name it
 
 | Command                                         | *Description*                                 | 
 | ---                                             | ---                                           |
 | `cryptsetup open /dev/nvme0n1p3 cryptroot`      | *Open encrypted device naming it `cryptroot`* |
-| `mount /dev/mapper/cryptroot /mnt`              | *Mount decrypted device to `/mnt`*            |
+| `mount /dev/mapper/cryptroot /mnt`              | *Mount decrypted device to **`/mnt`***            |
 
-#### Create subvolumes on `/mnt`, at least one for root and home
+#### Create subvolumes
+
+Create subvolumes at **`/mnt`**, at least one for root and home.
 
 Command                                  | *Description*
 --- | ---
@@ -99,7 +101,7 @@ Command                                  | *Description*
 
 *You can choose yourself how to name the subvolumes. To distinguish them, I use `@`, but you can also use something like `__`two underscores, to distinguish them from physical partitions. Refer to the [wiki](https://wiki.archlinux.org/index.php/Btrfs#Subvolumes) or the [sysadmin guide](https://btrfs.wiki.kernel.org/index.php/SysadminGuide#Layout).*
 
-#### Create the mount-points and mount the subvolumes
+#### Create mount-points and mount subvolumes
 
 `mount -o compress=lzo,subvol=@ /dev/mapper/cryptroot /mnt`
 `mkdir /mnt/home`
@@ -107,14 +109,14 @@ Command                                  | *Description*
 `mkdir /mnt/.snapshots`
 `mount -o compress=lzo,subvol=@home /dev/mapper/cryptroot /mnt/.snapshots`
 
-### Install packages into the root-subvolume, mounted at `/mnt`
+### Install packages into root-subvolume
 
 `pacstrap /mnt base base-devel efibootmgr grub-efi-x86_64 btrfs-progs dialog amd-ucode linux linux-firmware bash-completion vim dkms git linux-headers mesa xf86-video-amdgpu dosfstools netctl`
 
-*Packages where chosen for my Lenovo E495 and depend on the hardware and the overall setup. They are not all necessary.*
+*Packages were chosen for my Lenovo E495 and depend on the hardware and the overall setup. They are not all necessary.*
 *However, I recommend at least all packages up to `bash-completion`.*
 
-### Follow the steps on the Arch Linux [Install Guide](https://wiki.archlinux.org/index.php/Installation_guide#Installation)
+### Follow steps on the Arch Linux [Install Guide](https://wiki.archlinux.org/index.php/Installation_guide#Installation)
 
 Follow the guide up to the point **Initramfs**. 
 
@@ -136,7 +138,7 @@ We need to add the `encrypt` hook. The hooks need to be loaded in correct order 
 
 *Also see the whole [mkinitcpio.conf](https://github.com/TheContortion1st/Arch-Linux-install-doc/blob/master/files/mkinitcpio.conf)*
 
-## Setup USB-key for decrypting the data-partition
+## Setup USB-key for decrypting data-partition
 
 *In this setup our `/boot` resides on an encrypted data-partition. So at startup you have to enter your password for the efi-bootloader to access grub (there is no way around this, except having `/boot` unencrypted anywhere else, on a seperate partition or usb-key for example). Then at the initramfs-loading stage the system has to mount the encrypted partition again wherefore you need to enter the password again... or in GRUB you refer to a keyfile instead of a password.*
 
@@ -150,22 +152,22 @@ I did this from within the [arch-chroot](https://wiki.archlinux.org/index.php/Ch
 `mkdir /mnt/CRYPTUSB`
 `mount /dev/sdb1 /mnt/CRYPTUSB`
 
-### Create the keyfile for nvme0n1p3 and write it onto the stick
+### Create keyfile for cryptroot and write it onto stick
 `dd bs=512 count=4 if=/dev/random of=/mnt/CRYPTUSB/crypto_keyfile iflag=fullblock`
 
 *Refer to the [Arch Wiki](https://wiki.archlinux.org/index.php/Dm-crypt/Device_encryption#Keyfiles) again.* 
 
-#### Permit the readability only to root
+#### Permit readability only to root
 `chmod 600 /mnt/CRYPTUSB/crypto_keyfile`
-### Add the keyfile to a LUKS-keyslot
+### Add keyfile to a LUKS-keyslot
 
 `cryptsetup luksAddKey /dev/nvme0n1p3 /mnt/CRYPTUSB/crypto_keyfile`
 
-### Modify GRUB to handle encrypted devices and unlock the cryptroot with the given keyfile
+### Modify GRUB for encryption and to unlock cryptroot with keyfile
 
 `vim /etc/default/grub`
 
-*If there is no such file you first have to install the grub-package.*
+*If there is no such file, you first have to install the grub-package.*
 
 Edit the default kernel command:
 
@@ -173,7 +175,7 @@ Edit the default kernel command:
 
 **Note:** *The `cryptdevice=UUID=` is the UUID of /dev/nvme0n1p3, **not** of `/dev/mapper/cryptroot`. You find it out with `blkid`. There you also find the UUID for the USB-key referred at the `cryptkey=` kernel option. Since you have more than one USB-slot and probably also more than one USB-device I advice to address it by it's UUID. Also consult the [Arch Wiki](https://wiki.archlinux.org/index.php/Dm-crypt/Encrypting_an_entire_system#Encrypted_boot_partition_(GRUB))* 
 
-### Install GRUB-EFI-application to `/dev/nvme0np1`, the EFI-system-partition (ESP)
+### Install GRUB-EFI-application to ESP
 
 `grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=arch_grub --recheck --debug`
 
@@ -181,13 +183,13 @@ Edit the default kernel command:
 
 **Correct any errors that might occur, as this is essential for a working system!**
 
-### Generate the GRUB-menu entries
+### Generate GRUB
 
 `grub-mkconfig -o /boot/grub/grub.cfg`
 
 *This is another crucial step, so make sure no errors occur.*
 
-### Set a root password
+### Set root password
 
 If not done yet, create a root password with the command `passwd`. 
 
@@ -228,22 +230,24 @@ You can of course overwrite a bigger part:
 
 **See the [Arch Wiki](https://wiki.archlinux.org/index.php/Dm-crypt/Drive_preparation#Wipe_LUKS_header) for reference.**
 
-#### Recreate the small LABEL or UUID-placeholder
+#### Recreate LABEL or UUID-placeholder
 `mkfs.ext2 -L cryptswap /dev/nvme0n1p2 1M`
 
 ---
 
-#### Uncomment line `swap` in `/etc/crypttab`
+#### Modify crypttab
 
 [Example `/etc/crypttab`](https://github.com/TheContortion1st/Arch-Linux-install-doc/blob/master/files/crypttab)
 
-#### Modify `fstab` for the new cryptswap
+#### Modify fstab for cryptswap
 
 Read the UUID or LABEL of the ext2-placeholder partition with `blkid` and create an entry in `/etc/fstab`. 
 
 [Example `/etc/fstab`](https://github.com/TheContortion1st/Arch-Linux-install-doc/blob/master/files/fstab)
 
-## Finally generate the initramfs with the modified mkinitcpio.conf
+---
+
+## Finally generate initramfs with modified mkinitcpio.conf
 
 `mkinitcpio -p linux`
 
@@ -254,7 +258,7 @@ Unmount all partitions:
 
 `umount -R /mnt`
 
-## Reboot the system and boot from hard-disk for the first time
+## Reboot system and boot from hard-disk
 
 `reboot`
 
@@ -262,6 +266,7 @@ Unmount all partitions:
 
 # To be continued...
 
+##### Setting up secure-boot
 ##### Creating encrypted swap for hybernation and suspend to disk
 ##### useful tool for handling pacman-mirrors: reflector, see examples
 ##### Installing sddm, kde plasma and setting up xorg server with i3-gaps
