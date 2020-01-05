@@ -138,6 +138,8 @@ We need to add the `encrypt` hook. The hooks need to be loaded in correct order 
 
 *Also see the whole [mkinitcpio.conf](https://github.com/TheContortion1st/Arch-Linux-install-doc/blob/master/files/mkinitcpio.conf)*
 
+***
+
 ## Setup USB-key for decrypting data-partition
 
 *In this setup our `/boot` resides on an encrypted data-partition. So at startup you have to enter your password for the efi-bootloader to access grub (there is no way around this, except having `/boot` unencrypted anywhere else, on a seperate partition or usb-key for example). Then at the initramfs-loading stage the system has to mount the encrypted partition again wherefore you need to enter the password again... or in GRUB you refer to a keyfile instead of a password.*
@@ -162,6 +164,8 @@ I did this from within the [arch-chroot](https://wiki.archlinux.org/index.php/Ch
 ### Add keyfile to a LUKS-keyslot
 
 `cryptsetup luksAddKey /dev/nvme0n1p3 /mnt/CRYPTUSB/crypto_keyfile`
+
+***
 
 ### Modify GRUB for encryption and to unlock cryptroot with keyfile
 
@@ -219,7 +223,6 @@ Create a small filesystem on the exisiting swap-partition just for having a pers
 
 **Note:** The 1M indicates, that this partition is just 1MiB, leaving enough space for swap behind it. This is more than enough for only holding a persistent UUID. The `-L` leaves the choice to us to either use the UUID or the LABEL of the placeholder partition in `/etc/fstab` later.  
 
----
 **Note:** If `/dev/nvme0n1p2` was accidentally encrypted with LUKS already, the LUKS-header has to be wiped first.
 
 `head -c 1052672 /dev/urandom > /dev/nvme0n1p2`
@@ -234,8 +237,6 @@ You can of course overwrite a bigger part:
 
 #### Recreate LABEL or UUID-placeholder
 `mkfs.ext2 -L cryptswap /dev/nvme0n1p2 1M`
-
----
 
 #### Modify crypttab
 
