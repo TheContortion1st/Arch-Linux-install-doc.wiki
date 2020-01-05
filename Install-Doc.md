@@ -249,9 +249,18 @@ Read the UUID or LABEL of the ext2-placeholder partition with `blkid` and create
 
 **No Errors or warnings at the `Image generation` should appear here, or your system will probably not boot correctly.** 
 
+Exit the `arch-chroot` by simply typing `exit`.
+Unmount all partitions:
+
+`umount -R /mnt`
+
+Reboot the system and boot from hard-disk for the first time:
+
+`reboot`
+
 ---
 
-To be continued...
+# To be continued...
 
 ##### Creating encrypted swap for hybernation and suspend to disk
 ##### useful tool for handling pacman-mirrors: reflector, see examples
