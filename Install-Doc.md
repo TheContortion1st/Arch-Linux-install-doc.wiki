@@ -118,6 +118,10 @@ Command                                  | *Description*
 
 Follow the guide up to the point **Initramfs**. 
 
+**Note:** when generating the `/etc/fstab` make sure to have mounted all partitions and subvolumes in their final place, e.g. `/dev/nvme0n1p1` at `/efi`. Otherwise you would have to correct the entries manually afterwards. 
+`genfstab -U /mnt >> /mnt/etc/fstab` creates the entries with their UUIDs, which I recommend. 
+See my final [`fstab`](https://github.com/TheContortion1st/Arch-Linux-install-doc/blob/master/files/fstab) for comparison. 
+
 ### Modify mkinitcpio.conf for encryption
 
 We need to modify the config file that configures the initramfs image-creation like following:
@@ -173,35 +177,82 @@ Edit the default kernel command:
 
 `grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=arch_grub --recheck --debug`
 
-*See the [Arch Wiki](https://wiki.archlinux.org/index.php/GRUB#UEFI_systems) for help.
-**Correct any errors, as this is essential for a working system!**
+*See the [Arch Wiki](https://wiki.archlinux.org/index.php/GRUB#UEFI_systems) for help.*
 
-## genreate the grub-menu-entries
-grub-mkconfig -o /boot/grub/grub.cfg
-        # control again for errors, as this is the next crucial step
+**Correct any errors that might occur, as this is essential for a working system!**
 
-## useful tool for handling pacman-mirrors: reflector, see examples
+### Generate the GRUB-menu entries
 
-## set root-password
-passwd
+`grub-mkconfig -o /boot/grub/grub.cfg`
 
-## configure encrypted swap, it will not support hibernation or suspend to disk in this scenario
-## create a small partition on swappartition just for creating a persistent UUID and/or LABEL for the following swap, which will be recreated and reencrypted on every bootup
-mkfs.ext2 -L cryptswap /dev/nvme0n1p2 1M        # note, the 1M indicates, that this partition is just 1MiB, leaving enough space for swap behind it
+*This is another crucial step, so make sure no errors occur.*
 
-## if /dev/nvme0n1p2 was accidentally encrypted with LUKS, the LUKS-header has to be wiped first
-head -c 1052672 /dev/urandom > /dev/nvme0n1p2
-sync
+### Set a root password
 
-## then recreate the small LABEL or UUID-placeholder
+If not done yet, create a root password with the command `passwd`. 
 
-## uncomment line "swap" in /etc/crypttab
-# place example of /etc/crypttab here
+### Encrypted swap partition
 
-## modify the fstab for the new cryptswap
-# place example of /etc/fstab here
+*Yet we don't have a swap partition. Since having a swap is not fully necessary for a system to run, there are lots of recommendations, therefore we created the partition and now we configure it for usage.*
 
-## finally generate the initramfs with modified mkinitcpio.conf
-mkinitcpio -p linux
+*About the necessity of encrypting the swap everyone has to decide for himself. Most likely my swap partition will never be used due to more than enough RAM for my expected use-cases. An unencrypted swap is easy as this: `swapon /dev/nvme0n1p2` and don't forget to add the `fstab` entry.* 
 
-        # look for errors as this is crucial
+*Encrypting the swap needs a few more steps.*
+
+##### Hibernation or not
+
+If swap is about to be encrypted, it has to be recreated with random data every time on boot anew, to assure no data can be read from it. 
+
+*If you plan on using hibernation follow the guide below.*
+
+First I will create a swap without hibernation.
+
+### Create encrypted swap partition without hibernation or suspend-to-disk
+
+Create a small filesystem on the exisiting swap-partition just for having a persistent UUID or LABEL for the swap, which will be recreated and reencrypted on every bootup and therefore will have a new UUID.
+
+`mkfs.ext2 -L cryptswap /dev/nvme0n1p2 1M`
+
+**Note:** The 1M indicates, that this partition is just 1MiB, leaving enough space for swap behind it. This is more than enough for only holding a persistent UUID. The `-L` leaves the choice to us to either use the UUID or the LABEL of the placeholder partition in `/etc/fstab` later.  
+
+---
+**Note:** If `/dev/nvme0n1p2` was accidentally encrypted with LUKS already, the LUKS-header has to be wiped first.
+
+`head -c 1052672 /dev/urandom > /dev/nvme0n1p2`
+
+*"A LUKS1 header with one single default 256 bit size keyslot is 1024 KiB in size. It is advised to also overwrite the first 4 KiB written by dm-crypt, so 1028 KiB have to be wiped. That is 1052672 Byte."
+
+You can of course overwrite a bigger part:
+
+`dd if=/dev/urandom of=/dev/nvme0n1p2 bs=512 count=40960` to overwrite the first 20MiB on the partition.
+
+**See the [Arch Wiki](https://wiki.archlinux.org/index.php/Dm-crypt/Drive_preparation#Wipe_LUKS_header) for reference.**
+
+#### Recreate the small LABEL or UUID-placeholder
+`mkfs.ext2 -L cryptswap /dev/nvme0n1p2 1M`
+
+---
+
+#### Uncomment line `swap` in `/etc/crypttab`
+
+[Example `/etc/crypttab`](https://github.com/TheContortion1st/Arch-Linux-install-doc/blob/master/files/crypttab)
+
+#### Modify `fstab` for the new cryptswap
+
+Read the UUID or LABEL of the ext2-placeholder partition with `blkid` and create an entry in `/etc/fstab`. 
+
+[Example `/etc/fstab`](https://github.com/TheContortion1st/Arch-Linux-install-doc/blob/master/files/fstab)
+
+### Finally generate the initramfs with the modified mkinitcpio.conf
+
+`mkinitcpio -p linux`
+
+**No Errors or warnings at the `Image generation` should appear here, or your system will probably not boot correctly.** 
+
+---
+
+To be continued...
+
+##### Creating encrypted swap for hybernation and suspend to disk
+##### useful tool for handling pacman-mirrors: reflector, see examples
+##### Installing sddm, kde plasma and setting up xorg server with i3-gaps
