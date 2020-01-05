@@ -17,3 +17,5 @@ I wanted to try out how much security can be gained with reasonable effort.
 ### This is no installation guide to follow blindly and I am not responsible for anything stupid happening to you, your machine or data!
 
 Before you do anything written in this guide, consider to understand what you are doing. 
+
+## Go to [contents](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Contents)
