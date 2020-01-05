@@ -34,7 +34,7 @@
 ***
 
 * [Encrypted swap partition](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#encrypted-swap-partition)
-  * [Hibernation or not?](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#hybernation-or-not?)
+  * [Hibernation or not?](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#hibernation-or-not)
   * [Create encrypted swap partition without hibernation or suspend-to-disk](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#create-encrypted-swap-partition-without-hibernation-or-suspend-to-disk)
     * [Recreate LABEL or UUID-placeholder](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#recreate-label-or-uuid-placeholder)
   * [Modify crypttab](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#modify-crypttab)
