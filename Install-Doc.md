@@ -193,6 +193,8 @@ Edit the default kernel command:
 
 If not done yet, create a root password with the command `passwd`. 
 
+***
+
 ## Encrypted swap partition
 
 *Yet we don't have a swap partition. Since having a swap is not fully necessary for a system to run, there are lots of recommendations, therefore we created the partition and now we configure it for usage.*
