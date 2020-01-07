@@ -25,7 +25,7 @@ After creating the stick, boot from it. This requires to turn off secure boot fo
 
 ### Change keyboard layout and connect to internet
 
-*This is just an example since I use the german keyboard layout, you can use any available keyboard layout found under `/usr/share/kbd/keymaps/`.*
+*This is just an example since I use the german keyboard layout, you can use any available keyboard layout found under /usr/share/kbd/keymaps/.*
 
 `loadkeys de-latin1` 
 
@@ -65,15 +65,15 @@ If you feel comfortable with your job you can type `w` to write the changes to t
 
 `mkfs.vfat -F32 -n EFI /dev/nvme0n1p1`             
 
-*(**`/dev/sda1`** on non-nvme) You can also use `mkfs.fat`, `mkfs.vfat` is in fact a symlink to `mkfs.fat`. The `-F32` makes it FAT32 to support bigger filesystems and is needed for 512MiB+ up to 2GiB filesystems. The `-n` labels the partition as 'EFI' and is optional. The EFI system partition must not be encrypted! To learn more about FAT go [here](https://unix.stackexchange.com/questions/263606/why-the-v-in-mkfs-vfat) for a shortversion and [here](https://wiki.archlinux.org/index.php/FAT) for the FAT Wiki from the Arch Wiki.*
+*(**/dev/sda1** on non-nvme) You can also use `mkfs.fat`, `mkfs.vfat` is in fact a symlink to `mkfs.fat`. The `-F32` makes it FAT32 to support bigger filesystems and is needed for 512MiB+ up to 2GiB filesystems. The `-n` labels the partition as 'EFI' and is optional. The EFI system partition must not be encrypted! To learn more about FAT go [here](https://unix.stackexchange.com/questions/263606/why-the-v-in-mkfs-vfat) for a shortversion and [here](https://wiki.archlinux.org/index.php/FAT) for the FAT Wiki from the Arch Wiki.*
 
 `mkfs.btrfs -l btrfs_main /dev/nvme0n1p3`          
 
-*(**`/dev/sda3`** on non-nvme) The `-l` labels the filesystem as "btrfs_main". It is optional. This is the encrypted btrfs-partition homing root, home and .snapshots*
+*(**/dev/sda3** on non-nvme) The `-l` labels the filesystem as "btrfs_main". It is optional. This is the encrypted btrfs-partition homing root, home and .snapshots*
 
 ### Encrypt data partition
 
-**NOTE:** GRUB2 only supports LUKS1 encryption of `/boot` as of Dec 2019! The default type for cryptsetup, using cryptsetup without the `type`-option is already luks2. To see the progress on GRUB2 supporting LUKS2 go [here](https://lists.gnu.org/archive/html/grub-devel/2019-11/msg00000.html).
+**NOTE:** GRUB2 only supports LUKS1 encryption of /boot (and is the only bootloader to support encryption of /boot at all, which is why I use it) as of Dec 2019! The default type for cryptsetup, using cryptsetup without the `type`-option is luks2. To see the progress on GRUB2 supporting LUKS2 go [here](https://lists.gnu.org/archive/html/grub-devel/2019-11/msg00000.html).
  
 `cryptsetup -v --type luks1 --cipher aes-xts-plain64 --key-size 256 --hash sha256 --iter-time 2000 --use-urandom --verify-passphrase luksFormat /dev/nvme0n1p3`              
 
@@ -87,11 +87,11 @@ If you feel comfortable with your job you can type `w` to write the changes to t
 | Command                                         | *Description*                                 | 
 | ---                                             | ---                                           |
 | `cryptsetup open /dev/nvme0n1p3 cryptroot`      | *Open encrypted device naming it `cryptroot`* |
-| `mount /dev/mapper/cryptroot /mnt`              | *Mount decrypted device to **`/mnt`***            |
+| `mount /dev/mapper/cryptroot /mnt`              | *Mount decrypted device to **`/mnt`***        |
 
 #### Create subvolumes
 
-Create subvolumes at **`/mnt`**, at least one for root and home.
+Create subvolumes at **/mnt**, at least one for root and home.
 
 Command                                  | *Description*
 --- | ---
@@ -99,7 +99,7 @@ Command                                  | *Description*
 `btrfs subvolume create /mnt/@home`      | *This will be the home-subvolume.*
 `btrfs subvolume create /mnt/@snapshots` | *This will contain our snapshots.*
 
-*You can choose yourself how to name the subvolumes. To distinguish them, I use `@`, but you can also use something like `__`two underscores, to distinguish them from physical partitions. Refer to the [wiki](https://wiki.archlinux.org/index.php/Btrfs#Subvolumes) or the [sysadmin guide](https://btrfs.wiki.kernel.org/index.php/SysadminGuide#Layout).*
+*You can choose yourself how to name the subvolumes. To distinguish them, I use "@", but you can also use something like "__"(two underscores), to distinguish them from physical partitions. Refer to the [wiki](https://wiki.archlinux.org/index.php/Btrfs#Subvolumes) or the [sysadmin guide](https://btrfs.wiki.kernel.org/index.php/SysadminGuide#Layout).*
 
 #### Create mount-points and mount subvolumes
 
@@ -120,7 +120,7 @@ Command                                  | *Description*
 
 Follow the guide up to the point **Initramfs**. 
 
-**Note:** when generating the `/etc/fstab` make sure to have mounted all partitions and subvolumes in their final place, e.g. `/dev/nvme0n1p1` at `/efi`. Otherwise you would have to correct the entries manually afterwards. 
+**Note:** when generating the /etc/fstab make sure to have mounted all partitions and subvolumes in their final place, e.g. /dev/nvme0n1p1 at /efi. Otherwise you would have to correct the entries manually afterwards. 
 `genfstab -U /mnt >> /mnt/etc/fstab` creates the entries with their UUIDs, which I recommend. 
 See my final [`fstab`](https://github.com/TheContortion1st/Arch-Linux-install-doc/blob/master/files/fstab) for comparison. 
 
@@ -142,7 +142,7 @@ We need to add the `encrypt` hook. The hooks need to be loaded in correct order 
 
 ## Setup USB-key for decrypting data-partition
 
-*In this setup our `/boot` resides on an encrypted data-partition. So at startup you have to enter your password for the efi-bootloader to access grub (there is no way around this, except having `/boot` unencrypted anywhere else, on a seperate partition or usb-key for example). Then at the initramfs-loading stage the system has to mount the encrypted partition again wherefore you need to enter the password again... or in GRUB you refer to a keyfile instead of a password.*
+*In this setup our /boot resides on an encrypted data-partition. So at startup you have to enter your password for the efi-bootloader to access grub (there is no way around this, except having /boot unencrypted). Then at the initramfs-loading stage the system has to mount the encrypted partition again wherefore you need to enter the password again... or in GRUB you refer to a keyfile instead of a password.*
 
 *This spares you entering your password at boot twice.*
 
@@ -165,11 +165,11 @@ I did this from within the [arch-chroot](https://wiki.archlinux.org/index.php/Ch
 
 `cryptsetup luksAddKey /dev/nvme0n1p3 /mnt/CRYPTUSB/crypto_keyfile`
 
-Within the mkinitcpio.conf you have to add teh `vfat` module to load for accessing the usb-key at initramfs:
+Within the mkinitcpio.conf you have to add the `vfat` module to load for accessing the usb-key at initramfs:
 
 `MODULES=(amdgpu vfat)`
 
-*The amdgpu module is for the integrated ryzen graphics card.*
+*The amdgpu module is for the ryzen graphics card.*
  
 ***
 
@@ -183,7 +183,7 @@ Edit the default kernel command:
 
 `GRUB_CMDLINE_LINUX_DEFAULT="cryptdevice=UUID=cc363e8e-ef59-4033-bdf6-b7efc6319bdb:cryptroot cryptkey=/dev/disk/by-uuid/C4F0-A67A:vfat:/crypto_keyfile root=/dev/mapper/cryptroot amd_iommu=pt irvs_ioapic[32]=00:14.0 acpi_backlight=vendor"`
 
-**Note:** *The `cryptdevice=UUID=` is the UUID of /dev/nvme0n1p3, **not** of `/dev/mapper/cryptroot`. You find it out with `blkid`. There you also find the UUID for the USB-key referred at the `cryptkey=` kernel option. Since you have more than one USB-slot and probably also more than one USB-device I advice to address it by it's UUID. Also consult the [Arch Wiki](https://wiki.archlinux.org/index.php/Dm-crypt/Encrypting_an_entire_system#Encrypted_boot_partition_(GRUB))* 
+**Note:** *The `cryptdevice=UUID=` is the UUID of /dev/nvme0n1p3, **not** of /dev/mapper/cryptroot. You find it out with `blkid`. There you also find the UUID for the USB-key referred at the `cryptkey=` kernel option. Since you have more than one USB-slot and probably also more than one USB-device I advice to address it by it's UUID. Also consult the [Arch Wiki](https://wiki.archlinux.org/index.php/Dm-crypt/Encrypting_an_entire_system#Encrypted_boot_partition_(GRUB))* 
 
 ### Install GRUB-EFI-application to ESP
 
@@ -227,9 +227,9 @@ Create a small filesystem on the exisiting swap-partition just for having a pers
 
 `mkfs.ext2 -L cryptswap /dev/nvme0n1p2 1M`
 
-**Note:** The 1M indicates, that this partition is just 1MiB, leaving enough space for swap behind it. This is more than enough for only holding a persistent UUID. The `-L` leaves the choice to us to either use the UUID or the LABEL of the placeholder partition in `/etc/fstab` later.  
+**Note:** The 1M indicates, that this partition is just 1MiB, leaving enough space for swap behind it. This is more than enough for only holding a persistent UUID. The `-L` leaves the choice to us to either use the UUID or the LABEL of the placeholder partition in /etc/fstab later.  
 
-**Note:** If `/dev/nvme0n1p2` was accidentally encrypted with LUKS already, the LUKS-header has to be wiped first.
+**Note:** If /dev/nvme0n1p2 was (accidentally) encrypted with LUKS already, the LUKS-header has to be wiped first.
 
 `head -c 1052672 /dev/urandom > /dev/nvme0n1p2`
 
@@ -246,13 +246,13 @@ You can of course overwrite a bigger part:
 
 #### Modify crypttab
 
-[Example `/etc/crypttab`](https://github.com/TheContortion1st/Arch-Linux-install-doc/blob/master/files/crypttab)
+[Example /etc/crypttab](https://github.com/TheContortion1st/Arch-Linux-install-doc/blob/master/files/crypttab)
 
 #### Modify fstab for cryptswap
 
-Read the UUID or LABEL of the ext2-placeholder partition with `blkid` and create an entry in `/etc/fstab`. 
+Read the UUID or LABEL of the ext2-placeholder partition with `blkid` and create an entry in /etc/fstab. 
 
-[Example `/etc/fstab`](https://github.com/TheContortion1st/Arch-Linux-install-doc/blob/master/files/fstab)
+[Example /etc/fstab](https://github.com/TheContortion1st/Arch-Linux-install-doc/blob/master/files/fstab)
 
 ---
 
