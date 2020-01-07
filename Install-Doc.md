@@ -124,7 +124,7 @@ Follow the guide up to the point **Initramfs**.
 `genfstab -U /mnt >> /mnt/etc/fstab` creates the entries with their UUIDs, which I recommend. 
 See my final [`fstab`](https://github.com/TheContortion1st/Arch-Linux-install-doc/blob/master/files/fstab) for comparison. 
 
-### Modify mkinitcpio.conf for encryption
+### Modify mkinitcpio.conf for encryption and btrfs
 
 We need to modify the config file that configures the initramfs image-creation like following:
 
@@ -135,6 +135,10 @@ We need to modify the config file that configures the initramfs image-creation l
 We need to add the `encrypt` hook. The hooks need to be loaded in correct order to work, so the line looks like this: 
 
 `HOOKS=(base udev autodetect keyboard keymap modconf block encrypt filesystems fsck)`
+
+Also optionally add the path to the btrfs-tools to be able to recover from disastrous btrfs failures at boot (never seen any, but documentation says they exist). 
+
+`BINARIES=("/usr/bin/btrfs")`
 
 *Also see the whole [mkinitcpio.conf](https://github.com/TheContortion1st/Arch-Linux-install-doc/blob/master/files/mkinitcpio.conf)*
 
