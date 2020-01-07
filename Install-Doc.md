@@ -86,7 +86,7 @@ If you feel comfortable with your job you can type `w` to write the changes to t
 
 | Command                                    | *Description* | 
 | ---                                        | --- |
-| `cryptsetup open /dev/nvme0n1p3 cryptroot` | *Open encrypted device, name `cryptroot`* |
+| `cryptsetup open /dev/nvme0n1p3 cryptroot` | *Open encrypted drive with name `cryptroot`* |
 | `mount /dev/mapper/cryptroot /mnt`         | *Mount decrypted device to **`/mnt`*** |
 
 #### Create subvolumes
