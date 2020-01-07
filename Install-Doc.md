@@ -84,10 +84,10 @@ If you feel comfortable with your job you can type `w` to write the changes to t
 
 #### Open encrpyted container and name it
 
-| Command                                    | *Description*                                 | 
-| ---                                        | ---                                           |
-| `cryptsetup open /dev/nvme0n1p3 cryptroot` | *Open encrypted device naming it `cryptroot`* |
-| `mount /dev/mapper/cryptroot /mnt`         | *Mount decrypted device to **`/mnt`***        |
+| Command                                    | *Description* | 
+| ---                                        | --- |
+| `cryptsetup open /dev/nvme0n1p3 cryptroot` | *Open encrypted device, name `cryptroot`* |
+| `mount /dev/mapper/cryptroot /mnt`         | *Mount decrypted device to **`/mnt`*** |
 
 #### Create subvolumes
 
