@@ -35,7 +35,7 @@ After creating the stick, boot from it. This requires to turn off secure boot fo
 
 *A dialog for connecting to nearby wifi if ethernet is not an option*
 
-### Create partitions and filesystems
+### Create partitions
 
 First of all, 99% of my doc comes from the [Arch Wiki](https://wiki.archlinux.org/) directly, thanks to it and especially the part [Encrypting an entire system](https://wiki.archlinux.org/index.php/Dm-crypt/Encrypting_an_entire_system#Btrfs_subvolumes_with_swap).
 
@@ -59,6 +59,14 @@ Since I have a nvme-ssd installed, the commands follow my own system specs.
 If you feel comfortable with your job you can type `w` to write the changes to the disk.
 **(NOTE: This will delete the old partition table and partitions, any old data is most likely lost.)** 
 
+### Encrypt data partition
+
+**NOTE:** GRUB2 only supports LUKS1 encryption of /boot (and is the only bootloader to support encryption of /boot at all, which is why I use it) as of Dec 2019! The default type for cryptsetup, using cryptsetup without the `type`-option is luks2. To see the progress on GRUB2 supporting LUKS2 go [here](https://lists.gnu.org/archive/html/grub-devel/2019-11/msg00000.html).
+ 
+`cryptsetup -v --type luks1 --cipher aes-xts-plain64 --key-size 256 --hash sha256 --iter-time 2000 --use-urandom --verify-passphrase luksFormat /dev/nvme0n1p3`              
+
+*Any option but `--type luks1` is optional, since they are the defaults. See the [Arch Wiki](https://wiki.archlinux.org/index.php/Dm-crypt/Device_encryption#Encryption_options_for_LUKS_mode) for the options and defaults. You will be prompted twice for a password.*
+                                                    
 ### Format partitions
 
 *EFI has to be FAT32 and for our data-partition we use btrfs.*
@@ -70,15 +78,6 @@ If you feel comfortable with your job you can type `w` to write the changes to t
 `mkfs.btrfs -l btrfs_main /dev/nvme0n1p3`          
 
 *(**/dev/sda3** on non-nvme) The `-l` labels the filesystem as "btrfs_main". It is optional. This is the encrypted btrfs-partition homing root, home and .snapshots*
-
-### Encrypt data partition
-
-**NOTE:** GRUB2 only supports LUKS1 encryption of /boot (and is the only bootloader to support encryption of /boot at all, which is why I use it) as of Dec 2019! The default type for cryptsetup, using cryptsetup without the `type`-option is luks2. To see the progress on GRUB2 supporting LUKS2 go [here](https://lists.gnu.org/archive/html/grub-devel/2019-11/msg00000.html).
- 
-`cryptsetup -v --type luks1 --cipher aes-xts-plain64 --key-size 256 --hash sha256 --iter-time 2000 --use-urandom --verify-passphrase luksFormat /dev/nvme0n1p3`              
-
-*Any option but `--type luks1` is optional, since they are the defaults. See the [Arch Wiki](https://wiki.archlinux.org/index.php/Dm-crypt/Device_encryption#Encryption_options_for_LUKS_mode) for the options and defaults. You will be prompted twice for a password.*
-                                                    
 
 ### Create subvolumes within device-mapper
 
