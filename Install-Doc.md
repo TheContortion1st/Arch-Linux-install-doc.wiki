@@ -66,6 +66,12 @@ If you feel comfortable with your job you can type `w` to write the changes to t
 `cryptsetup -v --type luks1 --cipher aes-xts-plain64 --key-size 256 --hash sha256 --iter-time 2000 --use-urandom --verify-passphrase luksFormat /dev/nvme0n1p3`              
 
 *Any option but `--type luks1` is optional, since they are the defaults. See the [Arch Wiki](https://wiki.archlinux.org/index.php/Dm-crypt/Device_encryption#Encryption_options_for_LUKS_mode) for the options and defaults. You will be prompted twice for a password.*
+
+#### Open encrpyted container and name it
+
+| Command                                    | *Description* | 
+| ---                                        | --- |
+| `cryptsetup open /dev/nvme0n1p3 cryptroot` | *Open encrypted drive, name `cryptroot`* |
                                                     
 ### Format partitions
 
@@ -81,11 +87,8 @@ If you feel comfortable with your job you can type `w` to write the changes to t
 
 ### Create subvolumes within device-mapper
 
-#### Open encrpyted container and name it
+Mount the encrypted partition to **/mnt**.
 
-| Command                                    | *Description* | 
-| ---                                        | --- |
-| `cryptsetup open /dev/nvme0n1p3 cryptroot` | *Open encrypted drive, name `cryptroot`* |
 | `mount /dev/mapper/cryptroot /mnt`         | *Mount decrypted device to **`/mnt`*** |
 
 #### Create subvolumes
