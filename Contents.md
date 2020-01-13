@@ -5,7 +5,7 @@
 * [Create Arch-ISO install media](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#create-arch-iso-install-media)
 * [Boot into live environment](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#boot-live-environment)
   * [Change keyboard layout and connect to internet](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#change-keyboard-layout-and-connect-to-internet)
-  * [Create partitions and filesystems](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#create-partitions-and-filesystems) 
+  * [Create partitions](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#create-partitions) 
   * [Encrypt data partition](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#encrypt-data-partition)
   * [Format partitions](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#format-partitions)
   * [Create subvolumes within device-mapper](https://github.com/TheContortion1st/Arch-Linux-install-doc/wiki/Install-Doc#create-subvolumes-within-device-mapper)
