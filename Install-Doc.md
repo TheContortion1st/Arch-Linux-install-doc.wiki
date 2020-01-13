@@ -87,7 +87,7 @@ If you feel comfortable with your job you can type `w` to write the changes to t
 
 ### Create subvolumes within device-mapper
 
-Mount the encrypted partition to **/mnt**.
+Mount the device-mapper cryptroot to **/mnt**.
 
 | `mount /dev/mapper/cryptroot /mnt`         | *Mount decrypted device to **`/mnt`*** |
 
