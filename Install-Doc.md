@@ -223,9 +223,9 @@ If not done yet, create a root password with the command `passwd`.
 
 If swap is about to be encrypted, it has to be recreated with random data every time on boot anew, to assure no data can be read from it. 
 
-*If you plan on using hibernation follow the guide below.*
+*There will not be a guide for encrypted swap with hibernation/suspend-to-disk support due to the number of warnings everywhere that it is insecure as hell and can possibly cause data-loss as easy as shutting the lid and opening it up again. Plus, I don't need hibernation, I'm from the old "poweroff" school.*
 
-First I will create a swap without hibernation.
+If you want to hibernate or suspend-to-disk besides all warning, [go ahead and try your luck!](https://wiki.archlinux.org/index.php/Dm-crypt/Swap_encryption#mkinitcpio_hook).
 
 ### Create encrypted swap partition without hibernation or suspend-to-disk
 
@@ -282,6 +282,5 @@ Unmount all partitions:
 # To be continued...
 
 ##### Setting up secure-boot
-##### Creating encrypted swap for hybernation and suspend to disk
 ##### useful tool for handling pacman-mirrors: reflector, see examples
 ##### Installing sddm, kde plasma and setting up xorg server with i3-gaps
