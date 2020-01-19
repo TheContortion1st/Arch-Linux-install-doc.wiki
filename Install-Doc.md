@@ -279,8 +279,25 @@ Unmount all partitions:
 
 ---
 
-# To be continued...
+# Optional Steps
 
 ##### Setting up secure-boot
+
+For sb = secure-boot in this guide I use PreLoader. It is a simple-to-setup, doing-it's-job tool to sign your bootloaders and prohibits executing unsingned bootloaders. 
+
+All you have to do is follow [this](https://wiki.archlinux.org/index.php/Secure_Boot#PreLoader) guide
+from the arch wiki.
+
+###### Load the Keys
+
+Download preloader-signed from the [AUR](https://aur.archlinux.org/packages/preloader-signed/) or load the keys manually from [here](https://blog.hansenpartnership.com/linux-foundation-secure-boot-system-released/).
+
+Copy the **PreLoader.efi** and **HashTool.efi** into **/efi/EFI/arch_grub/** directory and rename the **bootx64.efi** into **loader.efi**. 
+
+Now simply reboot and choose the **Setup Mode** for secure boot in UEFI and you will be prompted to the PreLoader signing menu where you can sign your bootloaders. 
+Just follow the on-screen instructions. 
+
+After that you can set the secure boot mode back to it's default **User Mode**. 
+
 ##### useful tool for handling pacman-mirrors: reflector, see examples
 ##### Installing sddm, kde plasma and setting up xorg server with i3-gaps
