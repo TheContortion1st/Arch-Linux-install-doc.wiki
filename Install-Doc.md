@@ -266,7 +266,7 @@ Read the UUID or LABEL of the ext2-placeholder partition with `blkid` and create
 
 `mkinitcpio -p linux`
 
-**No Errors or warnings at the `Image generation` should appear here, or your system will probably not boot correctly.** 
+**No Errors or warnings at the image generation should appear here, or your system will probably not boot correctly.** 
 
 Exit the `arch-chroot` by simply typing `exit`.
 Unmount all partitions:
@@ -282,6 +282,7 @@ Unmount all partitions:
 # Optional Steps
 
 ##### Setting up secure-boot
+###### The easy way with signed keys and PreLoader
 
 For sb = secure-boot in this guide I use PreLoader. It is a simple-to-setup, doing-it's-job tool to sign your bootloaders and prohibits executing unsingned bootloaders. 
 
@@ -299,5 +300,8 @@ Just follow the on-screen instructions.
 
 After that you can set the secure boot mode back to it's default **User Mode**. 
 
-##### useful tool for handling pacman-mirrors: reflector, see examples
+###### Up-to-date Pacman-mirrors: reflector
+
+In the arch wiki install guide there is a nice and comfy link how to set up a pacman mirror list that is not just up-to-date but also country specific and chooses the fastest mirrors from your location. 
+
 ##### Installing sddm, kde plasma and setting up xorg server with i3-gaps
